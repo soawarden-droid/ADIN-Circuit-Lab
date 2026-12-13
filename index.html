@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADIN Circuit Lab — Ohm's law, resistors, LED & wire calculators</title>
+<meta name="description" content="Understand electric circuits in simple words: Ohm's law solver with worked steps, series and parallel resistors, resistor colour codes, LED resistor, voltage divider, wire voltage drop, energy cost and battery life. Free, offline, no account.">
+<style>
+:root{--bg:#0b0e14;--card:#141a26;--card2:#1a2233;--text:#f2f5fa;--muted:#a9b4c6;--line:#27324a;--accent:#ffcf6b;--accent2:#5aa9ff;--good:#35d0a5;--bad:#ff7a7a;--radius:16px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(900px 500px at 85% -10%,#3a2f10 0,transparent 60%),radial-gradient(700px 400px at 0 0,#10283a 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 56px}
+header{padding:26px 0 4px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.logo{font-weight:800;letter-spacing:.14em}.logo span{color:var(--accent)}
+nav a{color:var(--muted);text-decoration:none;margin-left:16px;font-size:15px}nav a:hover{color:var(--text)}
+.hero{text-align:center;padding:26px 0 8px}
+.hero h1{font-size:clamp(30px,5.4vw,50px);line-height:1.12;margin:0 0 10px}
+.hero p{color:var(--muted);max-width:740px;margin:0 auto;font-size:clamp(15px,2.2vw,18px)}
+.badges{margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.badge{border:1px solid var(--line);background:rgba(20,26,38,.8);color:var(--muted);border-radius:999px;padding:4px 12px;font-size:13px}
+h2{font-size:clamp(22px,3.6vw,30px);margin:44px 0 4px}
+.sub{color:var(--muted);margin:0 0 16px;max-width:840px}
+.panel{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.big{font-size:34px;font-weight:800}.big small{font-size:15px;color:var(--muted);font-weight:600}
+.idea .sym{font-size:15px;font-weight:800;letter-spacing:.08em}
+.idea p{color:var(--muted);margin:6px 0 0}
+label{display:block;font-size:13.5px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;background:#0d1220;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 13px;font-size:16px;outline:none;font:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--accent2)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 14px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--accent);color:#2a1f02;border:0;border-radius:12px;padding:11px 20px;font-weight:800;margin-top:16px}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0 2px}
+.chip{border:1px solid var(--line);background:#0d1220;color:var(--muted);border-radius:999px;padding:6px 14px;font-size:14px}
+.chip.on{color:#2a1f02;background:var(--accent);border-color:var(--accent);font-weight:700}
+.result{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#0d1220;display:none}
+.result.show{display:block}
+.result .headline{font-size:clamp(20px,3.4vw,27px);font-weight:800;line-height:1.3}
+.result ol{margin:10px 0 0;padding-left:22px;color:var(--muted)}
+.result ol li{margin:4px 0}.result b{color:var(--text)}
+.err{color:var(--bad);font-weight:600}
+.warn{color:var(--accent);font-weight:600}.ok{color:var(--good);font-weight:600}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:right}
+th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:600}
+.resistor{display:flex;align-items:center;justify-content:center;margin:18px 0 6px}
+.lead{height:4px;width:70px;background:#8b96a8}
+.body-r{display:flex;gap:14px;background:linear-gradient(180deg,#d8b98a,#b98f56);border-radius:22px;padding:0 26px;height:64px;align-items:stretch}
+.band{width:13px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,255,255,.35);vertical-align:-1px;margin-right:6px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.choice{border:1px solid var(--line);background:#0d1220;color:var(--text);border-radius:12px;padding:13px;font-weight:700}
+.choice:hover{border-color:var(--accent2)}
+.choice.right{border-color:var(--good);color:var(--good)}
+.choice.wrong{border-color:var(--bad);color:var(--bad)}
+.score{color:var(--muted);margin-top:10px}
+footer{margin-top:52px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:18px}
+.safety{border:1px solid #5a4512;background:#1d1808;border-radius:12px;padding:12px 16px;color:#f0d9a0;margin-top:18px}
+@media(max-width:560px){.lead{width:34px}.body-r{gap:9px;padding:0 16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">ADIN <span>CIRCUIT LAB</span></div>
+  <nav><a href="#ohm">Ohm's law</a><a href="#resistors">Resistors</a><a href="#colours">Colour code</a><a href="#wire">Wire</a><a href="#quiz">Quiz</a></nav>
+</header>
+
+<section class="hero">
+  <h1>Electricity, in simple words.<br>With the maths done for you.</h1>
+  <p>Why does a phone charger get warm? Which resistor keeps an LED alive?
+     How much power does a long thin wire waste? Type your numbers — every
+     answer shows its worked steps, so you learn the rule, not just the result.</p>
+  <div class="badges"><span class="badge">Free</span><span class="badge">Works offline</span><span class="badge">No account</span><span class="badge">Worked steps, simple words</span></div>
+</section>
+
+<h2>The only three ideas you need</h2>
+<p class="sub">Think of electricity like water in a pipe. Everything in this page is built from these three.</p>
+<div class="grid3">
+  <div class="panel idea"><div class="sym" style="color:var(--accent)">VOLTAGE · V · volts</div>
+    <div class="big">The push</div>
+    <p>How hard the battery or socket pushes. A phone battery pushes about 4 volts. A wall socket pushes 220+ volts — that push can kill, so respect it.</p></div>
+  <div class="panel idea"><div class="sym" style="color:var(--accent2)">CURRENT · I · amps</div>
+    <div class="big">The flow</div>
+    <p>How much electricity flows past one point every second. An LED sips 0.02 amps. A kettle gulps about 10 amps.</p></div>
+  <div class="panel idea"><div class="sym" style="color:var(--good)">RESISTANCE · R · ohms (Ω)</div>
+    <div class="big">The narrow part</div>
+    <p>How much the path fights the flow — like a narrow pipe. More ohms = less flow for the same push. That fight turns into heat.</p></div>
+</div>
+<div class="panel" style="margin-top:14px;text-align:center">
+  <div class="big">V = I × R <small>&nbsp;·&nbsp; push = flow × narrowness</small></div>
+  <p style="color:var(--muted);margin:6px 0 0">And power (heat, light, work) is <b style="color:var(--text)">P = V × I</b>, measured in watts. Know any two, and you can find the rest.</p>
+</div>
+
+<h2 id="ohm">1 · Ohm's law solver</h2>
+<p class="sub">Fill in any <b>two</b> boxes, leave the other two empty. You get all four numbers, with every step shown.</p>
+<div class="panel">
+  <div class="fields">
+    <div><label for="ohm-v">Voltage V (volts)</label><input id="ohm-v" type="number" step="any" value="12"></div>
+    <div><label for="ohm-i">Current I (amps)</label><input id="ohm-i" type="number" step="any" placeholder="empty"></div>
+    <div><label for="ohm-r">Resistance R (ohms Ω)</label><input id="ohm-r" type="number" step="any" value="100"></div>
+    <div><label for="ohm-p">Power P (watts)</label><input id="ohm-p" type="number" step="any" placeholder="empty"></div>
+  </div>
+  <button class="btn" id="ohm-go">Solve it</button>
+  <div class="result" id="ohm-out"></div>
+</div>
+
+<h2 id="resistors">2 · Resistors together: series or parallel</h2>
+<p class="sub"><b>Series</b> = one after another, like narrow pipes in a line — resistance adds up.
+<b>Parallel</b> = side by side, like extra pipes — flow gets easier, resistance goes down.
+Write values like <b>100, 220, 4.7k, 1M</b> (k = thousand, M = million).</p>
+<div class="panel">
+  <div class="chips" id="mode-chips">
+    <button class="chip on" data-mode="series">Series (in a line)</button>
+    <button class="chip" data-mode="parallel">Parallel (side by side)</button>
+  </div>
+  <div class="fields">
+    <div style="grid-column:span 2"><label for="res-list">Resistor values (ohms)</label><input id="res-list" type="text" value="100, 220, 470"></div>
+    <div><label for="res-v">Battery / supply (volts)</label><input id="res-v" type="number" step="any" value="12"></div>
+  </div>
+  <button class="btn" id="res-go">Combine them</button>
+  <div class="result" id="res-out"></div>
+</div>
+
+<h2 id="colours">3 · Read a resistor's colour bands</h2>
+<p class="sub">Tiny resistors have no numbers printed — coloured stripes are the number.
+First bands are digits, the next band says "add this many zeros", the last band is how exact it is (tolerance).</p>
+<div class="panel">
+  <div class="chips" id="band-chips">
+    <button class="chip on" data-bands="4">4 bands (most common)</button>
+    <button class="chip" data-bands="5">5 bands (more exact)</button>
+  </div>
+  <div class="resistor" aria-hidden="true"><div class="lead"></div><div class="body-r" id="resistor-body"></div><div class="lead"></div></div>
+  <div class="fields" id="band-fields"></div>
+  <div class="result show" id="colour-out"></div>
+</div>
+
+<h2>4 · Two jobs people really do</h2>
+<div class="grid2">
+  <div class="panel">
+    <h3 style="margin:0">Light an LED safely</h3>
+    <p class="sub" style="margin-bottom:0">An LED alone on a battery burns in a blink. One resistor in line limits the flow. This finds its size — and the nearest value you can actually buy (E12 series).</p>
+    <div class="fields">
+      <div><label for="led-vs">Supply (volts)</label><input id="led-vs" type="number" step="any" value="5"></div>
+      <div><label for="led-vf">LED voltage (volts)</label><input id="led-vf" type="number" step="any" value="2"></div>
+      <div><label for="led-if">LED current (mA)</label><input id="led-if" type="number" step="any" value="20"></div>
+    </div>
+    <button class="btn" id="led-go">Find the resistor</button>
+    <div class="result" id="led-out"></div>
+  </div>
+  <div class="panel">
+    <h3 style="margin:0">Voltage divider</h3>
+    <p class="sub" style="margin-bottom:0">Two resistors in a line split a voltage into a smaller one — how sensors and volume knobs talk to chips. R2 is the lower one; the output is taken across R2.</p>
+    <div class="fields">
+      <div><label for="div-vin">Input (volts)</label><input id="div-vin" type="number" step="any" value="12"></div>
+      <div><label for="div-r1">R1 upper (ohms)</label><input id="div-r1" type="text" value="10k"></div>
+      <div><label for="div-r2">R2 lower (ohms)</label><input id="div-r2" type="text" value="10k"></div>
+    </div>
+    <button class="btn" id="div-go">Split it</button>
+    <div class="result" id="div-out"></div>
+  </div>
+</div>
+
+<h2 id="wire">5 · Wire: how much voltage does a long cable eat?</h2>
+<p class="sub">Every wire is a small resistor. Long, thin, or cheap-metal wire steals voltage and turns it into heat —
+that is why a far lamp looks dim and a thin extension cord gets warm. Length here is one way; the current must also come back, so the tool counts the round trip.</p>
+<div class="panel">
+  <div class="fields">
+    <div><label for="wire-mat">Metal</label><select id="wire-mat"></select></div>
+    <div><label for="wire-len">Length one way (metres)</label><input id="wire-len" type="number" step="any" value="10"></div>
+    <div><label for="wire-area">Thickness (mm²)</label><input id="wire-area" type="number" step="any" value="1.5"></div>
+    <div><label for="wire-i">Current (amps)</label><input id="wire-i" type="number" step="any" value="10"></div>
+    <div><label for="wire-v">Supply (volts)</label><input id="wire-v" type="number" step="any" value="230"></div>
+  </div>
+  <button class="btn" id="wire-go">Check the wire</button>
+  <div class="result" id="wire-out"></div>
+</div>
+
+<h2>6 · Energy, money, and battery life</h2>
+<div class="grid2">
+  <div class="panel">
+    <h3 style="margin:0">What does it cost to run?</h3>
+    <p class="sub" style="margin-bottom:0">Electricity is sold by the kilowatt-hour (kWh): 1000 watts for one hour. Put your own price per kWh — this page invents no prices.</p>
+    <div class="fields">
+      <div><label for="en-w">Power (watts)</label><input id="en-w" type="number" step="any" value="100"></div>
+      <div><label for="en-h">Hours per day</label><input id="en-h" type="number" step="any" value="5"></div>
+      <div><label for="en-price">Price per kWh (your money)</label><input id="en-price" type="number" step="any" value="0.15"></div>
+    </div>
+    <button class="btn" id="en-go">Count the cost</button>
+    <div class="result" id="en-out"></div>
+  </div>
+  <div class="panel">
+    <h3 style="margin:0">How long will the battery last?</h3>
+    <p class="sub" style="margin-bottom:0">Battery size is written in milliamp-hours (mAh). Divide by how fast your device drinks, and you get hours. Real life gives a bit less — the tool shows an honest range.</p>
+    <div class="fields">
+      <div><label for="bat-mah">Battery (mAh)</label><input id="bat-mah" type="number" step="any" value="5000"></div>
+      <div><label for="bat-ma">Device uses (mA)</label><input id="bat-ma" type="number" step="any" value="250"></div>
+      <div><label for="bat-v">Battery voltage (volts)</label><input id="bat-v" type="number" step="any" value="3.7"></div>
+    </div>
+    <button class="btn" id="bat-go">Estimate hours</button>
+    <div class="result" id="bat-out"></div>
+  </div>
+</div>
+
+<h2 id="quiz">Quiz — do the three ideas stick?</h2>
+<p class="sub">Real numbers, worked out by the same engine as the calculators above. One line of "why" after every answer.</p>
+<div class="panel">
+  <div id="quiz-q" style="font-size:19px;font-weight:700"></div>
+  <div class="choices" id="quiz-choices"></div>
+  <div class="score" id="quiz-score"></div>
+  <div class="result" id="quiz-out"></div>
+  <button class="btn ghost" id="quiz-next">Next question</button>
+</div>
+
+<div class="safety"><b>Stay safe:</b> this is an educational tool for learning and low-voltage hobby work.
+Wall-socket electricity (110–240 V) can kill and start fires. For house wiring, use a qualified electrician and your local rules — never a web page.</div>
+
+<footer>
+  Built by ADIN — <a href="https://adin-company.netlify.app" style="color:var(--accent2)">adin-company.netlify.app</a><br>
+  One file, works offline, nothing is sent anywhere. Formulas are the standard textbook ones
+  (Ohm's law, P = V×I, R = ρL/A with standard metal resistivities at 20 °C).
+</footer>
+</div>
+
+<script id="lab-core">
+"use strict";
+/* ADIN Circuit Lab — pure logic core. No DOM here: the test suite extracts
+   this exact block from the shipped page and tests what actually runs. */
+const LabCore = (() => {
+
+  /* Standard resistivity at 20 °C, ohm·metres (textbook values). */
+  const MATERIALS = {
+    silver:   { label: "Silver",    rho: 1.59e-8, note: "best conductor, too costly for wire" },
+    copper:   { label: "Copper",    rho: 1.68e-8, note: "the normal choice for wire" },
+    gold:     { label: "Gold",      rho: 2.44e-8, note: "used on contacts because it never rusts" },
+    aluminium:{ label: "Aluminium", rho: 2.82e-8, note: "lighter and cheaper; power lines use it" },
+    tungsten: { label: "Tungsten",  rho: 5.60e-8, note: "survives white heat — old lamp filaments" },
+    iron:     { label: "Iron / steel", rho: 9.71e-8, note: "poor conductor — cheap wire wastes power" },
+    nichrome: { label: "Nichrome",  rho: 1.10e-6, note: "resists on purpose — heaters and toasters" }
+  };
+
+  const COLORS = {
+    black:  { digit: 0, mult: 1,       tol: null, css: "#1a1a1a" },
+    brown:  { digit: 1, mult: 10,      tol: 1,    css: "#7a3b12" },
+    red:    { digit: 2, mult: 100,     tol: 2,    css: "#c62828" },
+    orange: { digit: 3, mult: 1e3,     tol: null, css: "#e67e22" },
+    yellow: { digit: 4, mult: 1e4,     tol: null, css: "#f2c200" },
+    green:  { digit: 5, mult: 1e5,     tol: 0.5,  css: "#1e8e4f" },
+    blue:   { digit: 6, mult: 1e6,     tol: 0.25, css: "#1565c0" },
+    violet: { digit: 7, mult: 1e7,     tol: 0.1,  css: "#7b1fa2" },
+    grey:   { digit: 8, mult: 1e8,     tol: 0.05, css: "#757575" },
+    white:  { digit: 9, mult: 1e9,     tol: null, css: "#f5f5f5" },
+    gold:   { digit: null, mult: 0.1,  tol: 5,    css: "#c9a227" },
+    silver: { digit: null, mult: 0.01, tol: 10,   css: "#bdbdbd" }
+  };
+
+  const E12 = [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
+
+  function num(x, name) {
+    const v = typeof x === "string" ? parseFloat(x) : x;
+    if (v === null || v === undefined || v === "" || !isFinite(v))
+      throw new Error("Please give a real number for " + name + ".");
+    return v;
+  }
+  function positive(x, name) {
+    const v = num(x, name);
+    if (v <= 0) throw new Error(name + " must be more than zero — a real circuit needs a real value here.");
+    return v;
+  }
+
+  /* "4.7k", "1M", "220", "0.5" -> ohms. M = mega, m is NOT milli here. */
+  function parseOhms(text) {
+    if (typeof text === "number") return positive(text, "resistance");
+    const s = String(text).trim().replace(/Ω|ohms?/gi, "").trim();
+    const m = s.match(/^(\d+(?:\.\d+)?)\s*([kKMG]?)$/);
+    if (!m) throw new Error("I cannot read \"" + text + "\". Write values like 220, 4.7k or 1M.");
+    const mult = { "": 1, k: 1e3, K: 1e3, M: 1e6, G: 1e9 }[m[2]];
+    return positive(parseFloat(m[1]) * mult, "resistance");
+  }
+  function parseResistorList(text) {
+    const parts = String(text).split(/[,\s]+/).filter(Boolean);
+    if (!parts.length) throw new Error("Write at least one resistor value, like 100, 220, 470.");
+    if (parts.length > 20) throw new Error("That is more than 20 resistors — split it into smaller groups.");
+    return parts.map(parseOhms);
+  }
+
+  function fmt(x, digits) {
+    if (!isFinite(x)) return "∞";
+    const d = digits === undefined ? 3 : digits;
+    if (x !== 0 && (Math.abs(x) >= 1e7 || Math.abs(x) < 1e-4))
+      return x.toExponential(2).replace("e+", "×10^").replace("e-", "×10^-");
+    let s = Number(x.toPrecision(d + 2)).toString();
+    return s;
+  }
+  function fmtOhms(r) {
+    if (r >= 1e6) return fmt(r / 1e6) + " MΩ";
+    if (r >= 1e3) return fmt(r / 1e3) + " kΩ";
+    return fmt(r) + " Ω";
+  }
+  function fmtAmps(a) {
+    if (a !== 0 && Math.abs(a) < 0.001) return fmt(a * 1e6) + " µA";
+    if (Math.abs(a) < 1) return fmt(a * 1000) + " mA";
+    return fmt(a) + " A";
+  }
+  function fmtWatts(w) {
+    if (w !== 0 && Math.abs(w) < 0.001) return fmt(w * 1e6) + " µW";
+    if (Math.abs(w) < 1) return fmt(w * 1000) + " mW";
+    if (Math.abs(w) >= 1000) return fmt(w / 1000) + " kW";
+    return fmt(w) + " W";
+  }
+
+  /* Any two of V, I, R, P -> all four, with worked steps in simple words. */
+  function solveOhm(input) {
+    const given = {};
+    for (const k of ["v", "i", "r", "p"]) {
+      const raw = input ? input[k] : null;
+      if (raw !== null && raw !== undefined && raw !== "") given[k] = positive(raw, k.toUpperCase());
+    }
+    const keys = Object.keys(given);
+    if (keys.length < 2)
+      throw new Error("Fill in exactly two boxes and leave the other two empty — two numbers are enough to find everything.");
+    if (keys.length > 2)
+      throw new Error("You filled " + keys.length + " boxes. Leave two empty: with two known numbers, the other two are forced.");
+    let { v, i, r, p } = given;
+    const steps = [];
+    if (v !== undefined && r !== undefined) {
+      i = v / r; steps.push("Current I = V ÷ R = " + fmt(v) + " ÷ " + fmt(r) + " = <b>" + fmtAmps(i) + "</b> — the push divided by the narrowness.");
+      p = v * i; steps.push("Power P = V × I = " + fmt(v) + " × " + fmt(i) + " = <b>" + fmtWatts(p) + "</b> turned into heat, light or work.");
+    } else if (v !== undefined && i !== undefined) {
+      r = v / i; steps.push("Resistance R = V ÷ I = " + fmt(v) + " ÷ " + fmt(i) + " = <b>" + fmtOhms(r) + "</b>.");
+      p = v * i; steps.push("Power P = V × I = " + fmt(v) + " × " + fmt(i) + " = <b>" + fmtWatts(p) + "</b>.");
+    } else if (i !== undefined && r !== undefined) {
+      v = i * r; steps.push("Voltage V = I × R = " + fmt(i) + " × " + fmt(r) + " = <b>" + fmt(v) + " V</b> of push is needed.");
+      p = v * i; steps.push("Power P = V × I = " + fmt(v) + " × " + fmt(i) + " = <b>" + fmtWatts(p) + "</b>.");
+    } else if (v !== undefined && p !== undefined) {
+      i = p / v; steps.push("Current I = P ÷ V = " + fmt(p) + " ÷ " + fmt(v) + " = <b>" + fmtAmps(i) + "</b>.");
+      r = v / i; steps.push("Resistance R = V ÷ I = " + fmt(v) + " ÷ " + fmt(i) + " = <b>" + fmtOhms(r) + "</b>.");
+    } else if (i !== undefined && p !== undefined) {
+      v = p / i; steps.push("Voltage V = P ÷ I = " + fmt(p) + " ÷ " + fmt(i) + " = <b>" + fmt(v) + " V</b>.");
+      r = v / i; steps.push("Resistance R = V ÷ I = " + fmt(v) + " ÷ " + fmt(i) + " = <b>" + fmtOhms(r) + "</b>.");
+    } else { /* r and p */
+      i = Math.sqrt(p / r); steps.push("Current I = √(P ÷ R) = √(" + fmt(p) + " ÷ " + fmt(r) + ") = <b>" + fmtAmps(i) + "</b>.");
+      v = i * r; steps.push("Voltage V = I × R = " + fmt(i) + " × " + fmt(r) + " = <b>" + fmt(v) + " V</b>.");
+    }
+    return { v, i, r, p, steps };
+  }
+
+  function series(rs, supplyV) {
+    if (!Array.isArray(rs) || !rs.length) throw new Error("Give at least one resistor.");
+    rs.forEach((x) => positive(x, "each resistor"));
+    const total = rs.reduce((a, b) => a + b, 0);
+    const out = { mode: "series", total, rows: rs.map((r) => ({ r })) };
+    if (supplyV !== undefined && supplyV !== null && supplyV !== "") {
+      const v = positive(supplyV, "supply voltage");
+      const i = v / total; /* same current everywhere in series */
+      out.supplyV = v; out.current = i; out.power = v * i;
+      out.rows = rs.map((r) => ({ r, v: i * r, i, p: i * i * r }));
+    }
+    return out;
+  }
+  function parallel(rs, supplyV) {
+    if (!Array.isArray(rs) || !rs.length) throw new Error("Give at least one resistor.");
+    rs.forEach((x) => positive(x, "each resistor"));
+    const total = 1 / rs.reduce((a, r) => a + 1 / r, 0);
+    const out = { mode: "parallel", total, rows: rs.map((r) => ({ r })) };
+    if (supplyV !== undefined && supplyV !== null && supplyV !== "") {
+      const v = positive(supplyV, "supply voltage");
+      const i = v / total;
+      out.supplyV = v; out.current = i; out.power = v * i;
+      out.rows = rs.map((r) => ({ r, v, i: v / r, p: v * v / r }));
+    }
+    return out;
+  }
+
+  /* bands: array of colour names, 4 or 5 long. */
+  function colorCode(bands) {
+    if (!Array.isArray(bands) || (bands.length !== 4 && bands.length !== 5))
+      throw new Error("A resistor here has 4 or 5 colour bands.");
+    const names = bands.map((b) => String(b).toLowerCase());
+    names.forEach((n) => { if (!COLORS[n]) throw new Error("Unknown colour \"" + n + "\"."); });
+    const digitCount = names.length - 2;
+    let digits = "";
+    for (let k = 0; k < digitCount; k++) {
+      const d = COLORS[names[k]].digit;
+      if (d === null) throw new Error("Band " + (k + 1) + " is a digit band — " + names[k] + " cannot be a digit. Gold and silver only appear at the end.");
+      if (k === 0 && d === 0) throw new Error("The first band is never black — a number does not start with 0. You may be reading it backwards.");
+      digits += d;
+    }
+    const mult = COLORS[names[digitCount]].mult;
+    const tol = COLORS[names[digitCount + 1]].tol;
+    if (tol === null)
+      throw new Error("The last band is tolerance (how exact it is). " + names[digitCount + 1] + " is not a tolerance colour — common ones are gold (±5%) and silver (±10%).");
+    const ohms = parseInt(digits, 10) * mult;
+    return {
+      ohms, tolerance: tol,
+      min: ohms * (1 - tol / 100), max: ohms * (1 + tol / 100),
+      digits, multiplier: mult,
+      steps: [
+        "Digit bands " + names.slice(0, digitCount).join(" + ") + " read as <b>" + digits + "</b>.",
+        "Multiplier band " + names[digitCount] + " means × " + fmt(mult) + ", so " + digits + " × " + fmt(mult) + " = <b>" + fmtOhms(ohms) + "</b>.",
+        "Tolerance band " + names[digitCount + 1] + " means ±" + tol + "%: the real value is between <b>" + fmtOhms(ohms * (1 - tol / 100)) + "</b> and <b>" + fmtOhms(ohms * (1 + tol / 100)) + "</b>."
+      ]
+    };
+  }
+
+  /* Nearest buyable E12 value; "up" = never below the asked value (LED-safe). */
+  function nearestE12(value, direction) {
+    positive(value, "resistance");
+    const decade = Math.pow(10, Math.floor(Math.log10(value)));
+    const cands = [];
+    for (const d of [decade / 10, decade, decade * 10])
+      for (const e of E12) cands.push(e * d);
+    cands.sort((a, b) => a - b);
+    if (direction === "up") return cands.find((c) => c >= value * (1 - 1e-9));
+    return cands.reduce((best, c) =>
+      Math.abs(Math.log(c / value)) < Math.abs(Math.log(best / value)) ? c : best, cands[0]);
+  }
+
+  function ledResistor(supplyV, ledV, ledMa) {
+    const vs = positive(supplyV, "supply voltage");
+    const vf = positive(ledV, "LED voltage");
+    const ma = positive(ledMa, "LED current");
+    if (vf >= vs)
+      throw new Error("The LED needs " + fmt(vf) + " V but the supply is only " + fmt(vs) + " V — it will not light. Use a higher supply or a lower-voltage LED.");
+    const i = ma / 1000;
+    const exact = (vs - vf) / i;
+    const buy = nearestE12(exact, "up");
+    const realMa = (vs - vf) / buy * 1000;
+    const power = (vs - vf) * (realMa / 1000);
+    const rating = [0.125, 0.25, 0.5, 1, 2, 5].find((w) => w >= power * 2) || null;
+    return {
+      exact, buy, realMa, power, rating,
+      steps: [
+        "The resistor must swallow the leftover voltage: " + fmt(vs) + " − " + fmt(vf) + " = <b>" + fmt(vs - vf) + " V</b>.",
+        "R = V ÷ I = " + fmt(vs - vf) + " ÷ " + fmt(i) + " = <b>" + fmtOhms(exact) + "</b> exactly.",
+        "Resistors are sold in standard sizes; the next size up is <b>" + fmtOhms(buy) + "</b> (going up keeps the LED safe). Real current: <b>" + fmt(realMa) + " mA</b>.",
+        "Heat in the resistor: <b>" + fmtWatts(power) + "</b>. " + (rating
+          ? "Buy at least a <b>" + rating + " W</b> resistor (double the heat = cool and long-lived)."
+          : "That is a lot of heat — use a power resistor rated well above " + fmtWatts(power * 2) + ".")
+      ]
+    };
+  }
+
+  function voltageDivider(vin, r1, r2) {
+    const v = positive(vin, "input voltage");
+    const a = typeof r1 === "string" ? parseOhms(r1) : positive(r1, "R1");
+    const b = typeof r2 === "string" ? parseOhms(r2) : positive(r2, "R2");
+    const i = v / (a + b);
+    const vout = v * b / (a + b);
+    return {
+      vin: v, r1: a, r2: b, vout, current: i, power: v * i,
+      steps: [
+        "Total resistance: " + fmtOhms(a) + " + " + fmtOhms(b) + " = <b>" + fmtOhms(a + b) + "</b>.",
+        "Current through both: I = V ÷ R = " + fmt(v) + " ÷ " + fmt(a + b) + " = <b>" + fmtAmps(i) + "</b>.",
+        "Output across R2: Vout = Vin × R2 ÷ (R1 + R2) = " + fmt(v) + " × " + fmt(b) + " ÷ " + fmt(a + b) + " = <b>" + fmt(vout) + " V</b>.",
+        "Honest catch: connect a load to the output and it pulls Vout down. A divider is for signals, not for powering things."
+      ]
+    };
+  }
+
+  /* R = rho * L / A. Length one way; roundTrip doubles the conductor. */
+  function wire(material, lengthM, areaMm2, currentA, supplyV) {
+    const m = MATERIALS[String(material).toLowerCase()];
+    if (!m) throw new Error("Unknown metal \"" + material + "\". Choose one from the list.");
+    const len = positive(lengthM, "length");
+    const area = positive(areaMm2, "thickness");
+    const conductorM = len * 2;
+    const r = m.rho * conductorM / (area * 1e-6);
+    const out = { material: m.label, rho: m.rho, lengthM: len, conductorM, areaMm2: area, resistance: r };
+    out.steps = [
+      m.label + " resists at ρ = " + m.rho.toExponential(2) + " Ω·m (" + m.note + ").",
+      "Current travels there and back: " + fmt(len) + " m × 2 = <b>" + fmt(conductorM) + " m</b> of conductor.",
+      "R = ρ × L ÷ A = <b>" + fmtOhms(r) + "</b> for the whole round trip."
+    ];
+    if (currentA !== undefined && currentA !== null && currentA !== "") {
+      const i = positive(currentA, "current");
+      out.current = i;
+      out.drop = i * r;
+      out.lossW = i * i * r;
+      out.steps.push("Voltage eaten by the wire: V = I × R = " + fmt(i) + " × " + fmt(r) + " = <b>" + fmt(out.drop) + " V</b>, lost as <b>" + fmtWatts(out.lossW) + "</b> of heat.");
+      if (supplyV !== undefined && supplyV !== null && supplyV !== "") {
+        const vs = positive(supplyV, "supply voltage");
+        out.supplyV = vs;
+        out.dropPercent = out.drop / vs * 100;
+        out.deliveredV = vs - out.drop;
+        out.verdict = out.dropPercent <= 3 ? "good" : out.dropPercent <= 5 ? "acceptable" : "too much";
+        out.steps.push("That is <b>" + fmt(out.dropPercent) + "%</b> of your " + fmt(vs) + " V — the load only receives <b>" + fmt(out.deliveredV) + " V</b>. " +
+          (out.verdict === "good" ? "Under 3%: a healthy cable."
+           : out.verdict === "acceptable" ? "Between 3% and 5%: usable, but a thicker wire would be better."
+           : "Over 5%: too much loss. Use thicker wire, a shorter run, or a higher voltage."));
+      }
+    }
+    return out;
+  }
+
+  /* AWG diameter formula: d(mm) = 0.127 * 92^((36-awg)/39) */
+  function awgAreaMm2(awg) {
+    const a = num(awg, "AWG");
+    if (a < -3 || a > 40) throw new Error("AWG sizes here run from -3 (very thick) to 40 (hair thin).");
+    const dMm = 0.127 * Math.pow(92, (36 - a) / 39);
+    return Math.PI * dMm * dMm / 4;
+  }
+
+  function energyCost(watts, hoursPerDay, pricePerKwh, days) {
+    const w = positive(watts, "power");
+    const h = positive(hoursPerDay, "hours per day");
+    if (h > 24) throw new Error("A day has 24 hours — hours per day cannot be more than that.");
+    const price = num(pricePerKwh, "price per kWh");
+    if (price < 0) throw new Error("Price per kWh cannot be negative.");
+    const d = days === undefined ? 30 : positive(days, "days");
+    const kwhPerDay = w / 1000 * h;
+    return {
+      kwhPerDay, kwh: kwhPerDay * d, cost: kwhPerDay * d * price, days: d,
+      steps: [
+        fmt(w) + " W for " + fmt(h) + " h = <b>" + fmt(kwhPerDay) + " kWh</b> per day.",
+        "Over " + fmt(d) + " days: <b>" + fmt(kwhPerDay * d) + " kWh</b>.",
+        "Cost: " + fmt(kwhPerDay * d) + " × " + fmt(price) + " = <b>" + fmt(kwhPerDay * d * price) + "</b> (in your money, at your price)."
+      ]
+    };
+  }
+
+  function batteryLife(mah, loadMa, volts) {
+    const cap = positive(mah, "battery size");
+    const load = positive(loadMa, "device current");
+    const hours = cap / load;
+    const out = {
+      hours, hoursLow: hours * 0.8, hoursHigh: hours * 0.9,
+      steps: [
+        "Ideal: " + fmt(cap) + " mAh ÷ " + fmt(load) + " mA = <b>" + fmt(hours) + " hours</b>.",
+        "Real batteries give less as they age and get cold, and converters waste some. Expect about <b>" + fmt(hours * 0.8) + "–" + fmt(hours * 0.9) + " hours</b>."
+      ]
+    };
+    if (volts !== undefined && volts !== null && volts !== "") {
+      const v = positive(volts, "battery voltage");
+      out.wh = cap / 1000 * v;
+      out.steps.push("Stored energy: " + fmt(cap / 1000) + " Ah × " + fmt(v) + " V = <b>" + fmt(out.wh) + " Wh</b> — this is the number airlines and power-bank labels care about.");
+    }
+    return out;
+  }
+
+  /* Deterministic quiz: same seed -> same question, so tests can verify. */
+  function rng(seed) {
+    let s = (seed >>> 0) || 1;
+    return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  function makeQuestion(seed) {
+    const rand = rng(seed);
+    const pick = (arr) => arr[Math.floor(rand() * arr.length)];
+    const kind = pick(["ohm-i", "ohm-v", "series", "parallel", "power", "led"]);
+    let q, answer, unit, why;
+    if (kind === "ohm-i") {
+      const v = pick([3, 5, 9, 12, 24]), r = pick([10, 47, 100, 220, 470, 1000]);
+      answer = v / r; unit = "A";
+      q = "A " + v + " V battery pushes through a " + r + " Ω resistor. How much current flows?";
+      why = "I = V ÷ R = " + v + " ÷ " + r + " = " + fmt(answer) + " A. More push or less narrowness means more flow.";
+    } else if (kind === "ohm-v") {
+      const i = pick([0.02, 0.1, 0.5, 1, 2]), r = pick([10, 47, 100, 220]);
+      answer = i * r; unit = "V";
+      q = fmtAmps(i) + " flows through a " + r + " Ω resistor. How much voltage is across it?";
+      why = "V = I × R = " + i + " × " + r + " = " + fmt(answer) + " V.";
+    } else if (kind === "series") {
+      const a = pick([10, 47, 100, 220]), b = pick([10, 47, 100, 330]);
+      answer = a + b; unit = "Ω";
+      q = "Resistors of " + a + " Ω and " + b + " Ω sit in a line (series). Total resistance?";
+      why = "In series the narrow parts add: " + a + " + " + b + " = " + answer + " Ω.";
+    } else if (kind === "parallel") {
+      const a = pick([10, 20, 47, 100]);
+      answer = a / 2; unit = "Ω";
+      q = "Two " + a + " Ω resistors sit side by side (parallel). Total resistance?";
+      why = "Two equal paths side by side halve the resistance: " + a + " ÷ 2 = " + fmt(answer) + " Ω. Parallel is always less than the smallest one.";
+    } else if (kind === "power") {
+      const v = pick([5, 12, 24, 230]), i = pick([0.5, 1, 2, 5, 10]);
+      answer = v * i; unit = "W";
+      q = "A device runs at " + v + " V and draws " + i + " A. How much power does it use?";
+      why = "P = V × I = " + v + " × " + i + " = " + answer + " W.";
+    } else {
+      const vs = pick([5, 9, 12]);
+      const led = ledResistor(vs, 2, 20);
+      answer = led.buy; unit = "Ω";
+      q = "A red LED (2 V, 20 mA) on a " + vs + " V supply. Which standard resistor keeps it safe?";
+      why = "Leftover " + (vs - 2) + " V ÷ 0.02 A = " + fmtOhms(led.exact) + " exactly; next standard size up is " + fmtOhms(led.buy) + ".";
+    }
+    const factors = [0.25, 0.5, 2, 4, 10, 0.1];
+    const wrongs = [];
+    for (const f of factors) {
+      const w = answer * f;
+      if (wrongs.length < 3 && !wrongs.some((x) => Math.abs(x - w) < 1e-12)) wrongs.push(w);
+      if (wrongs.length === 3) break;
+    }
+    const choices = wrongs.concat([answer]);
+    for (let k = choices.length - 1; k > 0; k--) {
+      const j = Math.floor(rand() * (k + 1));
+      [choices[k], choices[j]] = [choices[j], choices[k]];
+    }
+    return { kind, question: q, choices, answer, unit, why };
+  }
+
+  return {
+    MATERIALS, COLORS, E12,
+    parseOhms, parseResistorList, fmt, fmtOhms, fmtAmps, fmtWatts,
+    solveOhm, series, parallel, colorCode, nearestE12,
+    ledResistor, voltageDivider, wire, awgAreaMm2,
+    energyCost, batteryLife, makeQuestion
+  };
+})();
+</script>
+
+<script>
+"use strict";
+const C = LabCore;
+const $ = (id) => document.getElementById(id);
+function show(id, html) { const el = $(id); el.innerHTML = html; el.classList.add("show"); }
+function fail(id, e) { show(id, '<span class="err">' + e.message + "</span>"); }
+function steps(list) { return "<ol>" + list.map((s) => "<li>" + s + "</li>").join("") + "</ol>"; }
+const val = (id) => { const v = $(id).value.trim(); return v === "" ? null : Number(v); };
+
+/* 1 — Ohm's law */
+function runOhm() {
+  try {
+    const r = C.solveOhm({ v: val("ohm-v"), i: val("ohm-i"), r: val("ohm-r"), p: val("ohm-p") });
+    show("ohm-out",
+      '<div class="headline">' + C.fmt(r.v) + " V · " + C.fmtAmps(r.i) + " · " +
+      C.fmtOhms(r.r) + " · " + C.fmtWatts(r.p) + "</div>" + steps(r.steps));
+  } catch (e) { fail("ohm-out", e); }
+}
+$("ohm-go").addEventListener("click", runOhm);
+
+/* 2 — series / parallel */
+let mode = "series";
+$("mode-chips").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-mode]"); if (!b) return;
+  mode = b.dataset.mode;
+  document.querySelectorAll("#mode-chips .chip").forEach((c) => c.classList.toggle("on", c === b));
+  runResistors();
+});
+function runResistors() {
+  try {
+    const rs = C.parseResistorList($("res-list").value);
+    const r = C[mode](rs, val("res-v"));
+    let html = '<div class="headline">Total: ' + C.fmtOhms(r.total) + "</div>";
+    html += "<ol><li>" + (mode === "series"
+      ? "Series: narrow parts in a line simply add — " + rs.map((x) => C.fmt(x)).join(" + ") + " = <b>" + C.fmtOhms(r.total) + "</b>. The same current flows through every one."
+      : "Parallel: each extra path makes flow easier, so the total (" + C.fmtOhms(r.total) + ") is <b>less than the smallest</b> resistor (" + C.fmtOhms(Math.min.apply(null, rs)) + "). Every one sees the full supply voltage.") + "</li>";
+    if (r.supplyV) html += "<li>From " + C.fmt(r.supplyV) + " V the supply delivers <b>" + C.fmtAmps(r.current) + "</b> and <b>" + C.fmtWatts(r.power) + "</b> in total.</li>";
+    html += "</ol>";
+    if (r.rows[0].v !== undefined) {
+      html += "<table><tr><th>Resistor</th><th>Voltage on it</th><th>Current through it</th><th>Heat</th></tr>" +
+        r.rows.map((row) => "<tr><td>" + C.fmtOhms(row.r) + "</td><td>" + C.fmt(row.v) + " V</td><td>" +
+          C.fmtAmps(row.i) + "</td><td>" + C.fmtWatts(row.p) + "</td></tr>").join("") + "</table>";
+      const hottest = Math.max.apply(null, r.rows.map((x) => x.p));
+      if (hottest > 0.25) html += '<p class="warn">Careful: one resistor makes ' + C.fmtWatts(hottest) +
+        " of heat — a small standard resistor (¼ W) would cook. Use a bigger-rated part.</p>";
+    }
+    show("res-out", html);
+  } catch (e) { fail("res-out", e); }
+}
+$("res-go").addEventListener("click", runResistors);
+
+/* 3 — colour bands */
+let bandCount = 4;
+const bandDefaults = { 4: ["yellow", "violet", "brown", "gold"], 5: ["brown", "black", "black", "red", "brown"] };
+function bandRoles(n) {
+  return n === 4 ? ["Digit 1", "Digit 2", "Multiplier (zeros)", "Tolerance"]
+                 : ["Digit 1", "Digit 2", "Digit 3", "Multiplier (zeros)", "Tolerance"];
+}
+function buildBands() {
+  const roles = bandRoles(bandCount);
+  $("band-fields").innerHTML = roles.map((role, k) =>
+    '<div><label for="band-' + k + '">' + role + '</label><select id="band-' + k + '">' +
+    Object.keys(C.COLORS).map((name) =>
+      '<option value="' + name + '"' + (bandDefaults[bandCount][k] === name ? " selected" : "") + ">" +
+      name[0].toUpperCase() + name.slice(1) + "</option>").join("") + "</select></div>").join("");
+  for (let k = 0; k < bandCount; k++) $("band-" + k).addEventListener("change", runColours);
+  runColours();
+}
+function runColours() {
+  const bands = [];
+  for (let k = 0; k < bandCount; k++) bands.push($("band-" + k).value);
+  $("resistor-body").innerHTML = bands.map((b) =>
+    '<div class="band" style="background:' + C.COLORS[b].css + '"></div>').join("");
+  try {
+    const r = C.colorCode(bands);
+    show("colour-out",
+      '<div class="headline">' + bands.map((b) =>
+        '<span class="dot" style="background:' + C.COLORS[b].css + '"></span>' + b).join(" · ") +
+      "<br>= " + C.fmtOhms(r.ohms) + " ±" + r.tolerance + "%</div>" + steps(r.steps));
+  } catch (e) { fail("colour-out", e); }
+}
+$("band-chips").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-bands]"); if (!b) return;
+  bandCount = Number(b.dataset.bands);
+  document.querySelectorAll("#band-chips .chip").forEach((c) => c.classList.toggle("on", c === b));
+  buildBands();
+});
+
+/* 4 — LED + divider */
+function runLed() {
+  try {
+    const r = C.ledResistor(val("led-vs"), val("led-vf"), val("led-if"));
+    show("led-out", '<div class="headline">Use ' + C.fmtOhms(r.buy) +
+      (r.rating ? ", " + r.rating + " W" : "") + "</div>" + steps(r.steps));
+  } catch (e) { fail("led-out", e); }
+}
+$("led-go").addEventListener("click", runLed);
+function runDiv() {
+  try {
+    const r = C.voltageDivider(val("div-vin"), $("div-r1").value, $("div-r2").value);
+    show("div-out", '<div class="headline">Output: ' + C.fmt(r.vout) + " V</div>" + steps(r.steps));
+  } catch (e) { fail("div-out", e); }
+}
+$("div-go").addEventListener("click", runDiv);
+
+/* 5 — wire */
+$("wire-mat").innerHTML = Object.keys(C.MATERIALS).map((k) =>
+  '<option value="' + k + '"' + (k === "copper" ? " selected" : "") + ">" + C.MATERIALS[k].label + "</option>").join("");
+function runWire() {
+  try {
+    const r = C.wire($("wire-mat").value, val("wire-len"), val("wire-area"), val("wire-i"), val("wire-v"));
+    let head = "Wire resistance: " + C.fmtOhms(r.resistance);
+    if (r.drop !== undefined) head = "The wire eats " + C.fmt(r.drop) + " V (" + C.fmt(r.dropPercent) + "%)";
+    show("wire-out", '<div class="headline">' + head + "</div>" + steps(r.steps));
+  } catch (e) { fail("wire-out", e); }
+}
+$("wire-go").addEventListener("click", runWire);
+
+/* 6 — energy + battery */
+function runEnergy() {
+  try {
+    const r = C.energyCost(val("en-w"), val("en-h"), val("en-price"), 30);
+    show("en-out", '<div class="headline">' + C.fmt(r.kwh) + " kWh a month · cost " + C.fmt(r.cost) + "</div>" + steps(r.steps));
+  } catch (e) { fail("en-out", e); }
+}
+$("en-go").addEventListener("click", runEnergy);
+function runBattery() {
+  try {
+    const r = C.batteryLife(val("bat-mah"), val("bat-ma"), val("bat-v"));
+    show("bat-out", '<div class="headline">About ' + C.fmt(r.hoursLow) + "–" + C.fmt(r.hoursHigh) + " hours</div>" + steps(r.steps));
+  } catch (e) { fail("bat-out", e); }
+}
+$("bat-go").addEventListener("click", runBattery);
+
+/* Quiz */
+let quizSeed = Math.floor(Math.random() * 1e9), quizScore = 0, quizTotal = 0, currentQ = null;
+function fmtChoice(q, x) {
+  if (q.unit === "Ω") return C.fmtOhms(x);
+  if (q.unit === "A") return C.fmtAmps(x);
+  if (q.unit === "W") return C.fmtWatts(x);
+  return C.fmt(x) + " " + q.unit;
+}
+function nextQuestion() {
+  quizSeed = (quizSeed * 1103515245 + 12345) % 2147483648;
+  currentQ = C.makeQuestion(quizSeed);
+  $("quiz-q").textContent = currentQ.question;
+  $("quiz-out").className = "result"; $("quiz-out").innerHTML = "";
+  $("quiz-choices").innerHTML = currentQ.choices.map((c, k) =>
+    '<button class="choice" data-k="' + k + '">' + fmtChoice(currentQ, c) + "</button>").join("");
+  $("quiz-score").textContent = quizTotal ? "Score: " + quizScore + " / " + quizTotal : "";
+}
+$("quiz-choices").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-k]"); if (!b || b.disabled) return;
+  const picked = currentQ.choices[Number(b.dataset.k)];
+  const right = Math.abs(picked - currentQ.answer) < 1e-9;
+  quizTotal++; if (right) quizScore++;
+  document.querySelectorAll("#quiz-choices .choice").forEach((c) => {
+    c.disabled = true;
+    if (Math.abs(currentQ.choices[Number(c.dataset.k)] - currentQ.answer) < 1e-9) c.classList.add("right");
+    else if (c === b) c.classList.add("wrong");
+  });
+  show("quiz-out", (right ? '<span class="ok">Correct.</span> ' : '<span class="err">Not quite.</span> ') + currentQ.why);
+  $("quiz-score").textContent = "Score: " + quizScore + " / " + quizTotal;
+});
+$("quiz-next").addEventListener("click", nextQuestion);
+
+/* First paint: every calculator already shows a worked example. */
+runOhm(); runResistors(); buildBands(); runLed(); runDiv(); runWire(); runEnergy(); runBattery(); nextQuestion();
+</script>
+</body>
+</html>
